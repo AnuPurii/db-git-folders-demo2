@@ -52,3 +52,34 @@ select customer_id,
       CAST(created_date as DATE) as created_date
 from stream(live.bronze_customers) -- it means bronze_customers is a streaming source which gets us the incremental data. if you don't use Stream, it will load all the data from bronze_customers instead of incremental load
 
+
+-- COMMAND ----------
+
+-- MAGIC %md
+-- MAGIC ![image_1798412199107.png](./image_1798412199107.png "image_1798412199107.png")
+
+-- COMMAND ----------
+
+-- MAGIC %md
+-- MAGIC **apply changes into silver_Customers table**
+
+-- COMMAND ----------
+
+create or refresh streaming table silver_customers
+comment'Scd type 1 customers data'
+tblproperties('quality'='silver');
+
+-- COMMAND ----------
+
+/*apply changes into live.silver_customers
+from stream(live.silver_customers_clean)
+keys(customer_id)
+sequence by(created_date)-- it must be a column which can be used for order by
+stored as scd type 1 -- optional for type 1 as it is default
+
+*/
+
+
+-- COMMAND ----------
+
+
