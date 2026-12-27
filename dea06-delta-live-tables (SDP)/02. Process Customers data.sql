@@ -28,9 +28,27 @@ map('cloudfiles.infercolumnTypes', 'true')
 
 -- COMMAND ----------
 
-select * from bronze_customers
+-- MAGIC %md
+-- MAGIC ![image_1798402622161.png](./image_1798402622161.png "image_1798402622161.png")
 
 -- COMMAND ----------
 
--- MAGIC %md
--- MAGIC
+create or refresh streaming table silver_customers_clean(
+constraint valid_customer_id expect(customer_id is not null) on violation fail update,
+constraint valid_customer_name expect(customer_name is not null) on violation drop row,
+constraint valid_telephone expect(length (telephone)>=10),
+constraint valid_email expect(email is not null),
+constraint valid_date_of_birth expect(date_of_birth>'1920-01-01')
+
+)
+comment 'Cleaned customers data'
+tblproperties('quality'='silver')
+as 
+select customer_id,
+       customer_name,
+       Cast(date_of_birth As DATE) as date_of_birth,
+       telephone,
+       email,
+      CAST(created_date as DATE) as created_date
+from stream(live.bronze_customers) -- it means bronze_customers is a streaming source which gets us the incremental data. if you don't use Stream, it will load all the data from bronze_customers instead of incremental load
+
