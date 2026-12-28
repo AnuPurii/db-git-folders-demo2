@@ -1,4 +1,4 @@
-# 01. Introduction to Notebooks
+# 01 Notebook basics
 
 Getting started with Databricks notebooks: running cells, magic commands, built-in utilities and the debugger.
 

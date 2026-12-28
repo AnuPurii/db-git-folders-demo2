@@ -1,4 +1,4 @@
-# dea06 Lakeflow Spark Declarative Pipelines (Circuitbox project)
+# 06 Circuitbox: Lakeflow Spark Declarative Pipelines
 
 A Lakeflow Spark Declarative Pipeline (SDP, formerly Delta Live Tables) for the fictional **Circuitbox** retailer. Data moves from bronze to silver to gold in the `circuitbox` catalog.
 
@@ -6,7 +6,7 @@ Notebook 01 is run on its own, once, to create the environment. Notebooks 02–0
 
 | Notebook | Language | What it covers |
 | --- | --- | --- |
-| 01. Set-up Project Environnment | SQL | Creates the external location `dea_corse_ext_dl_circuitbox` (ADLS `circuitbox` container), the `circuitbox` catalog, the `landing` and `lakehouse` schemas, and the `operational_data` volume. |
+| 01. Set-up Project Environment | SQL | Creates the external location `dea_corse_ext_dl_circuitbox` (ADLS `circuitbox` container), the `circuitbox` catalog, the `landing` and `lakehouse` schemas, and the `operational_data` volume. |
 | 02. Process Customers data | SQL | `bronze_customers` streaming table (raw ingest with ingestion time and file path), `silver_customers_clean` with data quality checks, then `APPLY CHANGES INTO` to build `silver_customers`. |
 | 03. Process Addresses Data | Python | `bronze_addresses`, then `silver_addresses_clean` with data quality checks, then `silver_addresses` as an SCD Type 2 table, so each address change is kept as history. |
 | 04. Process Orders Data | SQL | `bronze_orders` streaming table, `silver_orders_clean` with data quality checks, then `silver_orders`, which explodes the `items` array into one row per item. |

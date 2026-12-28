@@ -1,14 +1,16 @@
-# db-git-folders-demo2
+# Databricks Data Engineering Projects
+Hands-on work with Azure Databricks, PySpark, Spark SQL, Delta Lake and Unity Catalog.
 
-Databricks Data Engineer Associate course notebooks, kept under source control with Databricks Git folders. Each folder has its own README that describes its notebooks.
+## Gizmobox: ETL with Apache Spark
+- Extracts customer, order, payment, address, membership and refund data (JSON, CSV, images, JDBC)
+- Organises data into landing, bronze, silver and gold schemas
+- Handles nested JSON, joins, higher-order functions and UDFs
+- Code: [05-gizmobox-etl](05-gizmobox-etl)
 
-| Folder | Topic |
-| --- | --- |
-| [01. Introduction to Notebooks](./01.%20Introduction%20to%20Notebooks/) | Notebook basics, magic commands, `dbutils`, debugger |
-| [dea-02-Unity Catalog](./dea-02-Unity%20Catalog/) | Unity Catalog metastore and external locations |
-| [dea-03-etl-with-apache-spark-streaming](./dea-03-etl-with-apache-spark-streaming/) | Structured Streaming ingestion into Delta Lake |
-| [dea04-delta-lake](./dea04-delta-lake/) | Delta Lake: history, time travel, DDL, CTAS, INSERT OVERWRITE, COPY INTO, MERGE |
-| [dea05-etl-with-apache-spark](./dea05-etl-with-apache-spark/) | Gizmobox batch ETL project in SQL and PySpark (bronze/silver) |
-| [dea06-delta-live-tables (SDP)](./dea06-delta-live-tables%20(SDP)/) | Circuitbox Lakeflow Spark Declarative Pipeline (bronze/silver/gold) |
+## Circuitbox: Lakeflow Spark Declarative Pipelines
+- Builds bronze and silver streaming tables for customer and order data
+- Creates a gold materialized view summarising customer orders
+- Code: [06-circuitbox-declarative-pipeline](06-circuitbox-declarative-pipeline)
 
-**Branches:** new work is done on `feature/demo1` and merged into `main`.
+## Other topics
+Notebooks, Unity Catalog, Structured Streaming and Delta Lake (time travel, MERGE, COPY INTO)

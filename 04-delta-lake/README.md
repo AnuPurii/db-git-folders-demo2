@@ -1,4 +1,4 @@
-# dea04 Delta Lake
+# 04 Delta Lake
 
 Core Delta Lake features, demonstrated on tables in the `demo.delta_lake` schema (for example `demo.delta_lake.companies`).
 
@@ -11,4 +11,4 @@ Core Delta Lake features, demonstrated on tables in the `demo.delta_lake` schema
 | 05. INSERT OVERWRITE | Replacing all data or one partition, handling schema changes, and how it compares with `INSERT INTO`, `MERGE INTO` and `TRUNCATE`. |
 | 06. COPY INTO & MERGE commands | Incremental, idempotent batch loads from cloud storage with `COPY INTO` (JSON stock prices), then upserts with `MERGE`. |
 
-**Prerequisites:** a `demo` catalog with a `delta_lake` schema, and an external location for the `demo` container (see dea-02).
+**Prerequisites:** a `demo` catalog with a `delta_lake` schema, and an external location for the `demo` container (see `02-unity-catalog`).

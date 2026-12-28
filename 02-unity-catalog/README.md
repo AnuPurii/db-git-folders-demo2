@@ -1,4 +1,4 @@
-# dea-02 Unity Catalog
+# 02 Unity Catalog
 
 Connecting a Databricks workspace to Unity Catalog and governing access to cloud storage.
 

@@ -1,4 +1,4 @@
-# dea-03 ETL with Apache Spark Structured Streaming
+# 03 Spark Structured Streaming
 
 Incremental ingestion of files from cloud storage into Delta Lake with Spark Structured Streaming.
 
