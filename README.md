@@ -12,5 +12,7 @@ Hands-on work with Azure Databricks, PySpark, Spark SQL, Delta Lake and Unity Ca
 - Creates a gold materialized view summarising customer orders
 - Code: [06-circuitbox-declarative-pipeline](06-circuitbox-declarative-pipeline)
 
+![Successful run of the Circuitbox pipeline](06-circuitbox-declarative-pipeline/image_1798467742785.png)
+
 ## Other topics
 Notebooks, Unity Catalog, Structured Streaming and Delta Lake (time travel, MERGE, COPY INTO)

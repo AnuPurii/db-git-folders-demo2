@@ -14,4 +14,10 @@ Notebook 01 is run on its own, once, to create the environment. Notebooks 02–0
 
 The `image_*.png` files are diagrams and screenshots used inside the notebooks, including the Circuitbox data model.
 
+## Successful pipeline run
+
+Pipeline `pl-etl-circuitbox-lakehouse`, run on Dec 28, 2026, with status **Completed**. All bronze, silver and gold tables refreshed:
+
+![Successful run of the Circuitbox pipeline](./image_1798467742785.png)
+
 **Data flow:** landing files → bronze streaming tables → silver (clean, then change data capture or SCD2) → gold materialized view.
