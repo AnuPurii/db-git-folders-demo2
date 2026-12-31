@@ -1,0 +1,16 @@
+# Delta Lake file compaction demo: small inserts, OPTIMIZE, then Z-ORDER (04-delta-lake/07).
+resources:
+  jobs:
+    delta_lake_demo:
+      name: delta-lake-optimize-zorder-demo
+      description: Runs the course notebook 07 against the environment catalog (demo / demo_prod).
+      max_concurrent_runs: 1
+      tags:
+        project: delta_lake
+      parameters:
+        - name: catalog
+          default: ${var.demo_catalog}
+      tasks:
+        - task_key: optimize_zorder
+          notebook_task:
+            notebook_path: "../04-delta-lake/07. Optimize and Z-ORDER Compaction.ipynb"

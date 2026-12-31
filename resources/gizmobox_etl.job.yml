@@ -1,0 +1,90 @@
+# GizmoBox medallion ETL: landing -> bronze views -> silver tables -> gold aggregates -> validation.
+# Every task is idempotent (CREATE OR REPLACE), so reruns are safe.
+resources:
+  jobs:
+    gizmobox_etl:
+      name: gizmobox-etl-medallion
+      description: GizmoBox bronze/silver/gold ETL built from the course SQL notebooks (05-gizmobox-etl).
+      max_concurrent_runs: 1
+      tags:
+        project: gizmobox
+        layer: medallion
+      parameters:
+        - name: catalog
+          default: ${var.gizmobox_catalog}
+        - name: landing_path
+          default: ${var.gizmobox_landing_path}
+        - name: payments_path
+          default: ${var.gizmobox_payments_path}
+        - name: refunds_enabled
+          default: ${var.refunds_enabled}
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: UTC
+        pause_status: ${var.schedule_pause_status}
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+      tasks:
+        - task_key: bronze_views
+          notebook_task:
+            notebook_path: ../src/gizmobox_etl/01_bronze_views.ipynb
+
+        - task_key: silver_customers
+          depends_on:
+            - task_key: bronze_views
+          notebook_task:
+            notebook_path: ../src/gizmobox_etl/02_silver_customers.ipynb
+
+        - task_key: silver_addresses
+          depends_on:
+            - task_key: bronze_views
+          notebook_task:
+            notebook_path: ../src/gizmobox_etl/03_silver_addresses.ipynb
+
+        - task_key: silver_payments
+          depends_on:
+            - task_key: bronze_views
+          notebook_task:
+            notebook_path: ../src/gizmobox_etl/04_silver_payments.ipynb
+
+        - task_key: silver_refunds
+          depends_on:
+            - task_key: bronze_views
+          notebook_task:
+            notebook_path: ../src/gizmobox_etl/05_silver_refunds.ipynb
+
+        - task_key: silver_memberships
+          depends_on:
+            - task_key: bronze_views
+          notebook_task:
+            notebook_path: ../src/gizmobox_etl/06_silver_memberships.ipynb
+
+        - task_key: silver_orders
+          depends_on:
+            - task_key: bronze_views
+          notebook_task:
+            notebook_path: ../src/gizmobox_etl/07_silver_orders.ipynb
+
+        - task_key: gold_customer_address
+          depends_on:
+            - task_key: silver_customers
+            - task_key: silver_addresses
+          notebook_task:
+            notebook_path: ../src/gizmobox_etl/08_gold_customer_address.ipynb
+
+        - task_key: gold_monthly_orders
+          depends_on:
+            - task_key: silver_orders
+          notebook_task:
+            notebook_path: ../src/gizmobox_etl/09_gold_monthly_orders.ipynb
+
+        - task_key: validate_outputs
+          depends_on:
+            - task_key: gold_customer_address
+            - task_key: gold_monthly_orders
+            - task_key: silver_payments
+            - task_key: silver_memberships
+            - task_key: silver_refunds
+          notebook_task:
+            notebook_path: ../src/gizmobox_etl/99_validate_outputs.ipynb

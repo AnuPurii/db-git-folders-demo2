@@ -1,0 +1,24 @@
+# Incremental customers ingestion with Structured Streaming (trigger availableNow).
+resources:
+  jobs:
+    customers_stream:
+      name: gizmobox-customers-stream-ingest
+      description: Picks up new customer JSON files and appends them to bronze.customers_stream (03-spark-streaming).
+      max_concurrent_runs: 1
+      tags:
+        project: gizmobox
+        layer: bronze
+      parameters:
+        - name: catalog
+          default: ${var.gizmobox_catalog}
+        - name: landing_path
+          default: ${var.gizmobox_landing_path}
+        - name: checkpoint_path
+          default: ${var.gizmobox_stream_checkpoint}
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+      tasks:
+        - task_key: ingest_customers_stream
+          notebook_task:
+            notebook_path: ../src/streaming/ingest_customers_stream.ipynb

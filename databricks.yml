@@ -1,0 +1,107 @@
+# Declarative Automation Bundle for the Databricks course projects.
+#
+#   dev  -> development mode: course (dev) catalogs demo / gizmobox / circuitbox,
+#           resources prefixed "[dev <user>]", schedules paused, deployed under the user's home.
+#   prod -> production mode: catalogs demo_prod / gizmobox_prod / circuitbox_prod,
+#           deployed to a restricted folder, schemas managed by this bundle.
+#
+# Raw landing data (volumes and the external payments folder) is a shared, read-only
+# source zone: dev and prod read the same files and write to separate catalogs.
+#
+# Usage:
+#   databricks bundle validate --strict -t dev|prod
+#   databricks bundle deploy -t dev|prod
+#   databricks bundle run gizmobox_etl -t prod
+
+bundle:
+  name: databricks-course-lakehouse
+
+include:
+  - resources/*.yml
+
+variables:
+  demo_catalog:
+    description: Catalog for the Delta Lake OPTIMIZE / Z-ORDER demo job
+    default: demo
+  gizmobox_catalog:
+    description: Target catalog for the GizmoBox ETL and streaming jobs
+    default: gizmobox
+  circuitbox_catalog:
+    description: Target catalog for the Circuitbox declarative pipeline
+    default: circuitbox
+  circuitbox_schema:
+    description: Target schema for the Circuitbox pipeline (dev uses its own schema so it never collides with the course pipeline)
+    default: lakehouse_dev
+  gizmobox_landing_path:
+    description: Shared raw landing zone for GizmoBox (read-only)
+    default: /Volumes/gizmobox/landing/operational_data
+  gizmobox_payments_path:
+    description: External payments CSV folder (read-only)
+    default: abfss://gizmobox@deacoursextdl3.dfs.core.windows.net/Landing/External data/payments
+  gizmobox_stream_checkpoint:
+    description: Checkpoint for the customers streaming job
+    default: /Volumes/gizmobox/landing/operational_data/checkpoints/customers_stream
+  circuitbox_landing_path:
+    description: Shared raw landing zone for Circuitbox (read-only)
+    default: /Volumes/circuitbox/landing/operational_data
+  refunds_enabled:
+    description: Run the Azure SQL refunds branch (requires a reachable server and a secret-scope credential)
+    default: "false"
+  schedule_pause_status:
+    description: PAUSED or UNPAUSED for job schedules
+    default: PAUSED
+
+targets:
+  dev:
+    mode: development
+    default: true
+    resources:
+      schemas:
+        circuitbox_lakehouse_dev:
+          catalog_name: circuitbox
+          name: lakehouse_dev
+          comment: Dev output of the bundle-deployed Circuitbox pipeline
+
+  prod:
+    mode: production
+    workspace:
+      # Restricted to the deploying identity (the user today, the CI/CD service principal later)
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    # After creating the CI/CD service principal, uncomment so prod runs as the SP:
+    # run_as:
+    #   service_principal_name: <service-principal-application-id>
+    variables:
+      demo_catalog: demo_prod
+      gizmobox_catalog: gizmobox_prod
+      circuitbox_catalog: circuitbox_prod
+      circuitbox_schema: lakehouse
+      gizmobox_stream_checkpoint: /Volumes/gizmobox_prod/bronze/checkpoints/customers_stream
+    resources:
+      schemas:
+        demo_prod_delta_lake:
+          catalog_name: demo_prod
+          name: delta_lake
+          comment: Delta Lake demos (OPTIMIZE, Z-ORDER) - production
+        gizmobox_prod_bronze:
+          catalog_name: gizmobox_prod
+          name: bronze
+          comment: GizmoBox bronze layer - views over the raw landing zone
+        gizmobox_prod_silver:
+          catalog_name: gizmobox_prod
+          name: silver
+          comment: GizmoBox silver layer - cleaned and conformed tables
+        gizmobox_prod_gold:
+          catalog_name: gizmobox_prod
+          name: gold
+          comment: GizmoBox gold layer - business aggregates
+        circuitbox_prod_lakehouse:
+          catalog_name: circuitbox_prod
+          name: lakehouse
+          comment: Circuitbox declarative pipeline output - production
+      volumes:
+        gizmobox_prod_checkpoints:
+          catalog_name: gizmobox_prod
+          schema_name: ${resources.schemas.gizmobox_prod_bronze.name}
+          name: checkpoints
+          volume_type: MANAGED
+          comment: Structured Streaming checkpoints

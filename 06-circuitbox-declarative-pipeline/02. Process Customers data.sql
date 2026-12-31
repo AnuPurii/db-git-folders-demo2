@@ -22,7 +22,7 @@ comment 'Raw customers data ingested from the source system operational_data'
 tblproperties('quality'='bronze')
 as select *, current_timestamp() as ingestion_time,
 _metadata.file_path as input_file_path
-from stream cloud_files('/Volumes/circuitbox/landing/operational_data/customer/','json',
+from stream cloud_files('${landing_path}/customer/','json',
 map('cloudfiles.infercolumnTypes', 'true')
 )
 

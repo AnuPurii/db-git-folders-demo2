@@ -1,0 +1,66 @@
+# CI/CD for the Declarative Automation Bundle (databricks.yml).
+#   Pull request to main -> validate dev and prod targets
+#   Push to main         -> validate, then deploy the prod target
+# Required repository secrets (service principal with OAuth M2M):
+#   DATABRICKS_HOST, DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET
+# Until the secrets exist the workflow skips the Databricks steps instead of failing.
+name: Databricks bundle CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: databricks-bundle-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+  DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Databricks credentials
+        id: creds
+        run: |
+          if [ -n "$DATABRICKS_HOST" ] && [ -n "$DATABRICKS_CLIENT_ID" ] && [ -n "$DATABRICKS_CLIENT_SECRET" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Databricks secrets are not configured; skipping bundle validation."
+          fi
+
+      - uses: databricks/setup-cli@main
+        if: steps.creds.outputs.configured == 'true'
+
+      - name: Validate dev target
+        if: steps.creds.outputs.configured == 'true'
+        run: databricks bundle validate --strict -t dev
+
+      - name: Validate prod target
+        if: steps.creds.outputs.configured == 'true'
+        run: databricks bundle validate --strict -t prod
+
+    outputs:
+      configured: ${{ steps.creds.outputs.configured }}
+
+  deploy-prod:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.validate.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: databricks/setup-cli@main
+
+      - name: Deploy prod target
+        run: databricks bundle deploy -t prod

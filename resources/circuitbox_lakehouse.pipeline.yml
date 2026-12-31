@@ -1,0 +1,23 @@
+# Circuitbox Lakeflow Spark Declarative Pipeline (06-circuitbox-declarative-pipeline):
+# bronze streaming tables (Auto Loader) -> silver with expectations and AUTO CDC (SCD1/SCD2) -> gold summary.
+resources:
+  pipelines:
+    circuitbox_lakehouse:
+      name: circuitbox-lakehouse
+      catalog: ${var.circuitbox_catalog}
+      target: ${var.circuitbox_schema}
+      serverless: true
+      channel: CURRENT
+      continuous: false
+      photon: true
+      configuration:
+        landing_path: ${var.circuitbox_landing_path}
+      libraries:
+        - notebook:
+            path: "../06-circuitbox-declarative-pipeline/02. Process Customers data.sql"
+        - notebook:
+            path: "../06-circuitbox-declarative-pipeline/03. Process Addresses Data.ipynb"
+        - notebook:
+            path: "../06-circuitbox-declarative-pipeline/04. Process Orders Data.ipynb"
+        - notebook:
+            path: "../06-circuitbox-declarative-pipeline/05. Create customer Order Summary.ipynb"
